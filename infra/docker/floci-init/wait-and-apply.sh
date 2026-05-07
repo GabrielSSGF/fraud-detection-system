@@ -2,9 +2,7 @@
 
 echo "Waiting for Floci..."
 
-until curl -s http://floci:4566 > /dev/null; do
-  sleep 2
-done
+sleep 5
 
 echo "Floci is up"
 

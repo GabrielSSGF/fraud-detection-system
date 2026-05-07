@@ -1,20 +1,18 @@
-version: "3.9"
-
 services:
   # PostgreSQL (Aurora simulado)
   postgres:
     image: postgres:15
     container_name: fraud-postgres
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: fraud
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres 
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -29,7 +27,7 @@ services:
 
   #  Floci (AWS local)
   floci:
-    image: ghcr.io/floci-io/floci:latest
+    image: floci/floci:latest
     container_name: floci
     ports:
       - "4566:4566" # AWS endpoint
@@ -37,6 +35,19 @@ services:
       - SERVICES=dynamodb,sqs
       - AWS_DEFAULT_REGION=us-east-1
 
+  #  Floci setup
+  floci-init:
+    build:
+      context: .
+      dockerfile: infra/docker/floci-init/Dockerfile
+    container_name: floci-init
+    depends_on:
+      - floci
+    environment:
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    restart: "no"
+  
   # Prometheus
   prometheus:
     image: prom/prometheus:latest
